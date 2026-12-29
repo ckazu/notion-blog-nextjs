@@ -1,9 +1,12 @@
 ---
 import '../styles/site.css';
+import { gtmBody, gtmHead } from '../gtm.js';
 import { kinds, type Item } from '../items';
 
 interface Props { title?: string; path?: string; items?: Item[] }
 const { title, path, items = [] } = Astro.props;
+const pageTitle = title ? `${title} | ckazu.dev` : 'ckazu.dev';
+const description = title ? `ckazu の${title}` : 'ckazu のサイト';
 const links = [{ path: '/', label: 'ckazu.dev' }, ...kinds];
 ---
 <!doctype html>
@@ -12,11 +15,19 @@ const links = [{ path: '/', label: 'ckazu.dev' }, ...kinds];
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>{title ? `${title} | ckazu.dev` : 'ckazu.dev'}</title>
-    <meta name="description" content={title ? `ckazu の${title}` : 'ckazu のサイト'} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#fff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    {path && <meta property="og:url" content={new URL(path, Astro.site)} />}
     <link rel="icon" href="/favicon.ico" />
+    {import.meta.env.PROD && <Fragment set:html={gtmHead} />}
   </head>
   <body>
+    {import.meta.env.PROD && <Fragment set:html={gtmBody} />}
     <header>
       <nav>
         {links.map((l) => (l.path === path ? <h1>{l.label}</h1> : <a href={l.path}>{l.label}</a>))}
@@ -39,6 +50,10 @@ const links = [{ path: '/', label: 'ckazu.dev' }, ...kinds];
         </li>
       ))}
     </ul>}
+    <footer>
+      <a href="https://x.com/ckazu">X</a>
+      <p>©{new Date().getFullYear()} ckazu.dev</p>
+    </footer>
     <script>
       const button = document.querySelector('button');
       if (button) {

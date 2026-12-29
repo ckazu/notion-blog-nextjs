@@ -1,0 +1,353 @@
+/* ページの見た目。色と文字の大きさは、skins/*.yaml と rules.yaml の値が変数で入る */
+
+.deck {
+  --sans: 'Hiragino Kaku Gothic ProN', 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+  --mono: 'SF Mono', 'Noto Sans Mono', Menlo, monospace;
+}
+.deck .page, .deck .page * { box-sizing: border-box; }
+.deck .page {
+  position: relative;
+  width: 1280px; height: 720px;
+  overflow: hidden;
+  background: var(--bg);
+  color: var(--body);
+  font: 400 var(--size-body)/1.6 var(--sans);
+  text-autospace: normal;
+  font-variant-numeric: tabular-nums;
+}
+.deck .page > .main {
+  position: absolute;
+  inset: 60px 84px 64px;
+  display: flex;
+  flex-direction: column;
+}
+.deck .page > header {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 58px;
+  padding: 0 84px;
+  font-size: 18px; line-height: 57px; font-weight: 700;
+  color: var(--ink);
+  border-bottom: 2px solid var(--rule);
+}
+.deck .page > header:empty { display: none; }
+.deck .page > header:not(:empty) + .main { top: 92px; }
+.deck .page > footer {
+  position: absolute;
+  bottom: 0; left: 84px; right: 84px;
+  height: 46px;
+  font: 400 16px/44px var(--mono);
+  color: var(--mute);
+  text-align: right;
+}
+.deck .page > footer:empty { display: none; }
+.deck .n-center > footer { text-align: center; border-top: 1px solid var(--rule); }
+
+.deck h1, .deck h2, .deck h3, .deck p, .deck ul, .deck ol, .deck dl, .deck dd, .deck figure, .deck blockquote, .deck pre { margin: 0; padding: 0; }
+.deck h1, .deck h2, .deck .conclusion, .deck .note, .deck figcaption { word-break: auto-phrase; text-wrap: balance; }
+.deck ul, .deck ol { list-style: none; }
+.deck strong { color: var(--ink); font-weight: 700; }
+.deck mark { background: linear-gradient(transparent 52%, var(--blue-marker) 52%); color: var(--ink); padding: 0 .1em; }
+.deck code { font: .88em var(--mono); color: var(--ink); background: var(--code-bg, var(--panel)); border-radius: 4px; padding: .06em .3em; }
+.deck a { color: inherit; text-underline-offset: .2em; }
+.deck .yet { visibility: hidden; }
+
+.deck h2 {
+  margin-bottom: 26px;
+  font-size: var(--size-title); line-height: 1.3; font-weight: 700;
+  color: var(--title);
+  text-align: var(--title-align);
+}
+.deck h3 { font-size: 24px; line-height: 1.4; font-weight: 700; color: var(--ink); }
+.deck .conclusion {
+  margin-top: 22px;
+  font-size: var(--size-conclusion); line-height: 1.45; font-weight: 700;
+  color: var(--red);
+}
+.deck .source {
+  margin-top: 12px;
+  font-size: var(--size-source); line-height: 1.5;
+  color: var(--mute);
+  overflow-wrap: anywhere;
+}
+.deck .note, .deck .caption, .deck figcaption { font-size: var(--size-note); line-height: 1.45; color: var(--mute); }
+.deck .lead { margin-bottom: 18px; }
+.deck .t-case h3 { margin-bottom: 12px; }
+
+/* 箇条書き。● → ○ → ■ */
+.deck .main > ul > li, .deck .text > ul > li, .deck .cols li { position: relative; padding-left: 1.2em; margin-bottom: .36em; }
+.deck li li { position: relative; padding-left: 1.2em; margin: .12em 0 0; font-size: .9em; }
+.deck .main > ul > li::before, .deck .text > ul > li::before, .deck .cols li::before { content: '●'; position: absolute; left: 0; top: .5em; font-size: .56em; color: var(--title); }
+.deck .main li li::before { content: '○'; position: absolute; left: 0; top: .5em; font-size: .56em; color: var(--title); }
+.deck .main li li li::before { content: '■'; }
+
+.deck .main > ul.two { columns: 2; column-gap: 56px; }
+.deck .main > ul.two > li { break-inside: avoid; }
+.deck .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 56px; }
+.deck .cols h3 { padding-bottom: 10px; margin-bottom: 14px; border-bottom: 2px solid var(--line); }
+.deck .cols ul { font-size: .93em; }
+
+/* コードと出力 */
+.deck .caption { margin-bottom: 6px; }
+.deck pre {
+  padding: 15px 24px;
+  background: var(--panel);
+  border-radius: 10px;
+  overflow: visible;
+}
+.deck pre + ul { margin-top: 16px; }
+.deck pre code { display: block; padding: 0; background: none; font: var(--size-code)/1.4 var(--mono); color: var(--code-ink, var(--ink)); }
+.deck pre .ln { position: relative; display: block; white-space: pre; }
+.deck pre.wrap .ln { white-space: pre-wrap; overflow-wrap: anywhere; }
+.deck pre .box { display: block; margin: 0 -12px; padding: 0 9px; border: 3px solid var(--code-red, var(--red)); border-radius: 8px; }
+.deck pre i { font-style: normal; }
+.deck pre .s { color: var(--syntax-string); }
+.deck pre .n { color: var(--syntax-number); }
+.deck pre .c { color: var(--syntax-comment); }
+.deck pre .k { color: var(--syntax-keyword); }
+.deck pre .e { color: var(--syntax-number); font-weight: 700; }
+.deck pre .h { color: var(--syntax-string); }
+.deck pre .red { color: var(--code-red, var(--red)); font-weight: 700; }
+
+/* 図。大きさは fit.js が、版面に残った高さから決める */
+.deck .fit { flex: 1; min-height: 0; display: flex; gap: 20px; justify-content: center; align-items: flex-start; }
+.deck figure { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.deck figcaption { margin-top: 8px; text-align: center; }
+.deck .frame { position: relative; line-height: 0; }
+.deck .frame img, .deck .frame video { display: block; }
+.deck .pixel { image-rendering: pixelated; }
+.deck .groups { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 18px; }
+.deck .groups.beside { flex-direction: row; gap: 56px; }
+.deck .group { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; justify-content: center; }
+.deck .beside .group { justify-content: flex-start; }
+.deck .group h3 { text-align: center; margin-bottom: 8px; font-size: 22px; }
+.deck .group .note { text-align: center; margin-top: 12px; }
+.deck [class^='mark-'] { position: absolute; }
+.deck svg[class^='mark-'] { overflow: visible; }
+.deck svg[class^='mark-'] path { fill: none; stroke: var(--red); stroke-width: 6px; stroke-linecap: round; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
+.deck .mark-text {
+  padding: 4px 12px;
+  font: 700 24px/1.35 var(--sans);
+  white-space: nowrap;
+  color: var(--red);
+  background: var(--bg);
+  border-radius: 6px;
+  transform: translateY(-50%);
+}
+.deck .mark-text.left { transform: translate(-100%, -50%); }
+
+.deck .t-gallery .main { inset: 0; }
+.deck .tiles { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: 6px; }
+.deck .tiles img, .deck .tiles video { display: block; width: 100%; height: 100%; min-height: 0; object-fit: cover; }
+.deck .tiles.whole img, .deck .tiles.whole video { object-fit: contain; }
+
+/* 作品の名前つきの帯 */
+.deck .t-gallery .caption { position: absolute; left: 0; bottom: 0; margin: 0; padding: 6px 24px; color: var(--ink); background: var(--bg); }
+.deck .t-gallery:has(.works) .tiles { flex: none; height: 652px; }
+.deck .t-gallery:has(.about) .tiles { height: 480px; }
+.deck .t-gallery:has(.band) .tiles { flex: none; height: 540px; }
+.deck .band { padding: 34px 84px 0; }
+.deck .band h2 { margin: 0; font-size: 54px; line-height: 68px; text-align: left; }
+.deck .t-gallery .band .caption { position: static; height: auto; margin-top: 6px; padding: 0; font-size: 26px; line-height: 1.4; color: var(--mute); background: none; }
+.deck .works { display: flex; }
+.deck .works:empty { display: none; }
+.deck .works p { flex: 1; min-width: 0; padding: 12px 20px; font-size: 26px; line-height: 1.5; font-weight: 700; color: var(--ink); }
+.deck .about { padding: 20px 84px 0; line-height: 1.55; }
+
+/* 横に作品を置いたコード */
+.deck .beside { flex: 1; min-height: 0; display: flex; gap: 36px; }
+.deck .beside > .text { flex: none; min-width: 0; }
+.deck .beside > .fit { min-width: 0; justify-content: flex-end; }
+
+/* 色見本。名前の付いた色は札にする */
+.deck .swatches { display: flex; line-height: 0; }
+.deck .swatches i { flex: 1; min-width: 0; height: 52px; }
+.deck td .swatches { min-height: 1.45em; align-items: center; }
+.deck td .swatches i { flex: 0 1 auto; width: 46px; height: 32px; }
+.deck pre .swatches { position: absolute; right: 0; top: 0; bottom: 0; width: 216px; }
+.deck pre .swatches i { height: 100%; }
+.deck .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.deck .chips span { display: flex; align-items: center; padding: 0 12px; font: 22px/40px var(--mono); color: var(--ink); background: var(--chip, var(--panel)); }
+.deck .chips i { width: 20px; height: 20px; margin-right: 8px; }
+
+/* 主張。左に主張と制約の実物、右の端に作品 */
+.deck .t-claim > .main { right: 640px; }
+.deck .t-claim > footer { right: 640px; }
+.deck .t-claim h2 { margin-bottom: 24px; font-size: 54px; line-height: 1.4; }
+.deck .t-claim h2 + p { font-size: 27px; }
+.deck .t-claim .rules { margin-top: auto; }
+.deck .t-claim .caption { margin-bottom: 12px; font-size: 24px; font-weight: 700; color: var(--ink); }
+.deck .t-claim .bleed { position: absolute; right: -640px; top: -60px; width: 560px; height: 720px; }
+.deck .t-claim > header:not(:empty) + .main .bleed { top: -92px; }
+.deck .t-claim .bleed > * { display: block; width: 100%; height: 100%; object-fit: cover; }
+.deck .t-claim .part { display: flex; gap: 14px; margin-top: 12px; }
+.deck .t-claim .part > :last-child { flex: 1; }
+.deck .t-claim .part h3 { width: 3em; line-height: 40px; }
+.deck .t-claim .part h3:empty { display: none; }
+.deck .t-claim .swatches { display: grid; grid-template-columns: repeat(8, 1fr); }
+.deck .t-claim .swatches i { height: 64px; }
+
+/* 左に文、右の端まで画面 */
+.deck .t-split > .main { right: 0; flex-direction: row; gap: 36px; }
+.deck .t-split .text { flex: none; width: 360px; }
+.deck .t-split .text ul { font-size: 27px; }
+.deck .t-split h2 { font-size: 44px; }
+.deck .t-split > .main:has(> .conclusion) { display: grid; grid-template: minmax(0, 1fr) auto / 360px minmax(0, 1fr); gap: 0 36px; }
+.deck .t-split > .main > .conclusion { grid-column: 1 / -1; margin-right: 84px; }
+.deck .t-split .text .caption { margin-top: 16px; }
+.deck .screen { flex: 1; min-width: 0; display: flex; align-items: center; justify-content: flex-end; }
+.deck .screen > * { display: block; max-width: 100%; max-height: 100%; width: 100%; height: auto; object-fit: contain; object-position: right; }
+
+/* 実物つきの要点 */
+.deck .cards { display: grid; grid-template: auto auto auto / repeat(var(--columns), minmax(0, 1fr)); column-gap: 36px; row-gap: 14px; }
+.deck .card { display: grid; grid-row: span 3; grid-template-rows: subgrid; }
+.deck .card h3 { padding-top: 12px; border-top: 6px solid var(--accent, var(--title)); font-size: 30px; }
+.deck .card p { font-size: 26px; line-height: 1.5; }
+.deck .thing { min-height: 230px; display: flex; flex-direction: column; }
+.deck .thing > * { flex: 1; }
+.deck .thing .swatches { display: grid; grid-template-columns: repeat(3, 1fr); }
+.deck .thing .swatches i { height: auto; }
+.deck .thing .chips { align-content: flex-start; }
+.deck .thing pre { padding: 14px 18px; }
+.deck .thing pre code { line-height: 1.45; }
+.deck .thing .tiles { max-height: 260px; }
+.deck .t-cards:has(.conclusion) .thing { min-height: 200px; }
+.deck .t-cards:has(.conclusion) .thing .tiles { max-height: 200px; }
+
+/* 数の比較 */
+.deck .bars { display: flex; justify-content: space-between; gap: 40px; }
+.deck .bar h3 { font-size: 26px; }
+.deck .much { margin-bottom: 8px; font-size: 76px; line-height: 1.15; font-weight: 700; color: var(--ink); font-variant-numeric: normal; }
+.deck .much small { margin-left: .3em; font-size: 30px; }
+.deck .bar svg { display: block; }
+.deck .t-count:has(.conclusion) .bar svg { zoom: .7; }
+.deck .bar .unit { fill: var(--mute); }
+.deck .bar:last-child .unit { fill: var(--accent, var(--red)); }
+.deck .bars + .caption { margin-top: 14px; }
+
+.deck .books { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); gap: 28px; }
+.deck .books .frame { width: 100%; height: 300px; display: flex; align-items: flex-end; justify-content: center; }
+.deck .books img { max-width: 100%; max-height: 300px; border: 1px solid var(--line); }
+.deck .books figcaption { font-size: 18px; color: var(--ink); }
+.deck .books small { display: block; font-size: 16px; color: var(--mute); }
+.deck .no-cover { width: 90%; height: 270px; padding: 12px; display: grid; place-content: center; text-align: center; font-size: 20px; line-height: 1.5; border: 2px dashed var(--mute); border-radius: 6px; }
+
+/* 表 */
+.deck table { width: 100%; border-collapse: collapse; font-size: var(--size-table); line-height: 1.45; }
+.deck th, .deck td { padding: 10px 16px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); word-break: auto-phrase; text-wrap: pretty; }
+.deck th { font-weight: 700; color: var(--ink); border-bottom: 2px solid var(--key-line, var(--title)); }
+.deck td:first-child { font-weight: 700; color: var(--ink); }
+.deck th img, .deck th video { display: block; width: 100%; height: 110px; margin-bottom: 6px; object-fit: cover; object-position: 50% 30%; }
+.deck table.even { table-layout: fixed; }
+.deck table.even th:first-child { width: 170px; }
+.deck table + ul { margin-top: 24px; }
+
+/* 流れの図 */
+.deck .flow { display: grid; align-items: center; gap: 10px 12px; margin: 10px 0 24px; }
+.deck .node { height: 100%; padding: 12px; display: flex; flex-direction: column; justify-content: center; text-align: center; font-size: 25px; line-height: 1.4; font-weight: 700; color: var(--ink); border: 2px solid var(--line); border-radius: 10px; word-break: auto-phrase; }
+.deck .node.key { border-color: var(--key-line, var(--title)); }
+.deck .node small { display: block; margin-top: 6px; font-size: var(--size-note); font-weight: 400; color: var(--mute); }
+.deck .stack { display: grid; gap: 10px; }
+.deck .stack .node { padding: 10px; }
+.deck .flow:has(.stack) > .node { height: auto; }
+.deck .arrow { text-align: center; font-size: 28px; line-height: 1.2; color: var(--mute); }
+
+/* 引用 */
+.deck blockquote { font-size: 1em; line-height: 1.9; color: var(--ink); }
+.deck blockquote span { background: var(--blue-marker); padding: .16em .3em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.deck blockquote + .note { margin-top: 18px; }
+
+/* 番号つきの並び（クイズの選択肢、まとめ、全体構成、章の一覧） */
+.deck .page ol > li { display: flex; gap: 20px; align-items: baseline; margin-bottom: .5em; }
+.deck .page ol > li > b { flex: none; min-width: 1.2em; font: 700 .94em var(--mono); color: var(--title); }
+.deck .choices { margin-top: 44px; font-size: 34px; }
+.deck .choices .other { opacity: .45; }
+.deck .choices .right span { color: var(--ink); font-weight: 700; }
+.deck .page .procedure > li { margin: 0; padding: 10px 0; border-top: 2px solid var(--line); line-height: 1.35; }
+.deck .page .procedure > li > b { font-size: 36px; line-height: 1; }
+.deck .procedure small { display: block; margin-top: 2px; font-size: var(--size-note); color: var(--mute); }
+.deck .parts { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 56px; }
+.deck .parts strong { font-size: 1.04em; }
+.deck .parts p { font-size: 22px; line-height: 1.5; word-break: auto-phrase; }
+.deck .parts small { font-size: 18px; color: var(--mute); }
+.deck .main > .clips > li { display: flex; align-items: center; justify-content: space-between; gap: 32px; padding-left: 0; }
+.deck .main > .clips > li::before, .deck .main > .blanks > li::before, .deck .main > .sources > li::before { content: none; }
+.deck .clips audio { width: 520px; }
+
+/* 確認項目・記入票・用語 */
+.deck .main > .check > li { padding-left: 1.5em; font-size: .93em; }
+.deck .main > .check > li::before { content: ''; top: .42em; width: .82em; height: .82em; font-size: 1em; border: 2px solid var(--ink); border-radius: 4px; }
+.deck .blanks { display: grid; grid-template-columns: 1fr 1fr; gap: 18px 56px; }
+.deck .main > .blanks > li { padding: 0 0 38px; margin: 0; font-size: 22px; color: var(--ink); border-bottom: 2px dotted var(--mute); }
+.deck dt { font-weight: 700; color: var(--ink); }
+.deck dd { margin-bottom: 26px; }
+.deck .main > .sources > li { padding-left: 0; }
+.deck .sources small { margin-left: 16px; font-size: 20px; color: var(--mute); }
+.deck .sources .source { margin-top: 0; }
+
+/* 表紙・章扉・一言・問い・完 */
+.deck .t-cover, .deck .t-part { background: var(--cover-bg); }
+.deck .t-cover .main, .deck .t-part .main, .deck .t-statement .main, .deck .t-ask .main, .deck .t-end .main { justify-content: center; }
+.deck .t-cover h1 { font-size: 68px; line-height: 1.3; font-weight: 700; color: var(--cover-ink); }
+.deck .t-cover .subtitle { margin-top: 20px; font-size: 30px; font-weight: 700; color: var(--cover-mute); }
+.deck .t-cover .by { margin-top: 34px; font-size: 24px; color: var(--cover-mute); }
+.deck .t-part h1 { font-size: 64px; line-height: 1.3; color: var(--cover-ink); }
+.deck .t-part .number { font-size: 26px; font-weight: 700; color: var(--cover-mute); }
+.deck .t-part .chapters { margin-top: 30px; font-size: 26px; }
+.deck .t-part .chapters.two { columns: 2; column-gap: 56px; }
+.deck .t-part .chapters li { break-inside: avoid; color: var(--cover-mute); margin-bottom: .2em; }
+.deck .page.t-part .chapters li > b { color: var(--cover-mute); }
+.deck .t-part .aim { margin-top: 26px; font-size: 24px; color: var(--cover-mute); }
+.deck .t-cover .bleed { position: absolute; left: -84px; top: -60px; width: 1280px; height: 720px; z-index: -1; }
+.deck .t-cover .bleed > * { display: block; width: 100%; height: 100%; object-fit: cover; }
+.deck .t-cover:has(.bleed) .main { z-index: 0; }
+.deck .t-cover:has(.bleed) h1 { font-size: 60px; }
+/* 扉絵。上に絵、下に番号と部の名前 */
+.deck .t-part:has(.door) > .main { inset: 0; justify-content: flex-start; }
+.deck .tiles.door { flex: none; height: 520px; gap: 0; }
+.deck .door ~ * { margin-left: 84px; margin-right: 84px; }
+.deck .door ~ .number { margin-top: 26px; font-size: 40px; line-height: 48px; }
+.deck .door ~ .number small { font-size: 26px; }
+.deck .t-part .door ~ h1 { margin-top: 12px; font-size: 54px; line-height: 72px; }
+.deck .door ~ .aim { display: none; }
+.deck .t-statement h1, .deck .t-ask h1 { font-size: 64px; line-height: 1.4; font-weight: 700; color: var(--ink); }
+.deck .t-statement p { margin-top: 24px; }
+.deck .t-ask h1, .deck .t-quiz h1 { color: var(--title); }
+.deck .t-quiz h1 { font-size: 50px; line-height: 1.35; }
+.deck .t-quiz .main { justify-content: center; }
+.deck .t-summary .points { font-size: 1.06em; }
+.deck .t-end .main { align-items: center; }
+.deck .t-end h1 { font-size: 150px; line-height: 1; font-weight: 700; color: var(--title); }
+.deck .broken { color: var(--red); }
+
+/* 投影 */
+body.show { margin: 0; background: #000; overflow: hidden; }
+.keys { position: fixed; left: 50%; bottom: 28px; padding: 10px 22px; transform: translateX(-50%); font: 16px/1.6 'Hiragino Sans', sans-serif; white-space: nowrap; color: #fff; background: rgb(20 22 24 / .88); border-radius: 8px; }
+body.show .deck { position: fixed; left: 50%; top: 50%; width: 1280px; height: 720px; transform-origin: 0 0; }
+body.show .deck .page { position: absolute; inset: 0; visibility: hidden; }
+body.show .deck .page.on { visibility: visible; }
+body.show .deck .page:not(.on) * { visibility: hidden; }
+
+/* 印刷（PDF） */
+@page { size: 1280px 720px; margin: 0; }
+@media print {
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body.show { overflow: visible; background: none; }
+  body.show .deck { position: static; width: auto; height: auto; transform: none !important; }
+  body.show .deck .page { position: relative; inset: auto; visibility: visible; break-after: page; }
+  body.show .deck .page:last-of-type { break-after: auto; }
+  body.show .deck .page:not(.on) * { visibility: inherit; }
+  body.show .deck .page .yet, body.show .deck .page .yet * { visibility: hidden !important; }
+}
+
+/* ノートつきの印刷（A4 縦。1 枚の上に版面、下にノート） */
+@page notes { size: 210mm 297mm; margin: 14mm; }
+body.with-notes { margin: 0; }
+.sheet { page: notes; break-after: page; }
+.sheet:last-of-type { break-after: auto; }
+.sheet .mini { width: 182mm; height: 102.4mm; overflow: hidden; border: 1px solid var(--line); break-inside: avoid; }
+.sheet .mini .page { zoom: .5374; }
+.sheet .note-text { margin-top: 8mm; font: 10.5pt/1.75 var(--sans); color: #222; white-space: pre-wrap; }
+
+.deck{--bg:#0E1116;--panel:#4B5762;--line:#363C42;--title:#F1F0FF;--ink:#EBF5FF;--body:#EBF5FF;--mute:#969DA4;--red:#FF695C;--rule:transparent;--blue-marker:#274472;--pink-marker:#6B2C2C;--cover-bg:#111315;--cover-ink:#FFFFFF;--cover-mute:#969DA4;--paper:#23282E;--key:#2B5C94;--key-ink:#FFFFFF;--title-align:left;--mono:'M PLUS 1 Code', 'SF Mono', Menlo, 'Hiragino Sans', monospace;--code-ink:#F2F3F4;--code-red:#FFC9C4;--code-bg:#4B5762;--chip:#4B5762;--door-ink:#2B5C94;--syntax-string:#B3E0BD;--syntax-number:#F5D1A0;--syntax-comment:#D5D8DB;--syntax-keyword:#BDD7F8;--size-body:30px;--size-title:46px;--size-conclusion:32px;--size-table:24px;--size-code:22px;--size-note:21px;--size-source:16px;}
+

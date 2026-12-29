@@ -1,6 +1,13 @@
 import { defineConfig } from 'astro/config';
 import { existsSync } from 'node:fs';
-import { readdir, readFile, rm } from 'node:fs/promises';
+import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { gtmBody, gtmHead } from './src/gtm.js';
+
+// 置いた資料は自前の HTML なので、書き出すときに解析を足す
+const addGtm = async (file) => {
+  const html = await readFile(file, 'utf8');
+  await writeFile(file, html.replace('</head>', () => `${gtmHead}\n</head>`).replace(/<body[^>]*>/, (tag) => `${tag}\n${gtmBody}`));
+};
 
 const publicFiles = {
   name: 'public-files',
@@ -23,7 +30,11 @@ const publicFiles = {
       for (const [folder, end] of [['media', ''], ['slides', '/']]) {
         if (!existsSync(new URL(`${folder}/`, dir))) continue;
         for (const f of await readdir(new URL(`${folder}/`, dir), { withFileTypes: true })) {
-          if ((folder === 'slides' && !f.isDirectory()) || html.includes(`"/${folder}/${f.name}${end}"`)) continue;
+          if (folder === 'slides' && !f.isDirectory()) continue;
+          if (html.includes(`"/${folder}/${f.name}${end}"`)) {
+            if (folder === 'slides') await addGtm(new URL(`slides/${f.name}/index.html`, dir));
+            continue;
+          }
           await rm(new URL(`${folder}/${f.name}`, dir), { recursive: true });
           logger.info(`公開しないため外した: ${folder}/${f.name}`);
         }
@@ -32,4 +43,4 @@ const publicFiles = {
   },
 };
 
-export default defineConfig({ site: 'https://ckazu.dev', devToolbar: { enabled: false }, integrations: [publicFiles] });
+export default defineConfig({ site: 'https://www.ckazu.dev', devToolbar: { enabled: false }, integrations: [publicFiles] });
