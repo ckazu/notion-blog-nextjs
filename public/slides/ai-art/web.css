@@ -1,0 +1,189 @@
+/* build --web で書き出したスライドを見せる画面。スライドの中の見た目は deck.css */
+
+body { margin: 0; background: #17141f; }
+button, input, output { font: inherit; color: inherit; }
+[hidden] { display: none !important; }
+
+/* --- 1 枚ずつ --- */
+.one body { height: 100dvh; overflow: hidden; }
+.one .leaf { display: none; }
+.one .leaf.on {
+  display: block;
+  position: fixed;
+  left: var(--x); top: var(--y);
+  width: 1280px; height: 720px;
+  transform: scale(var(--k));
+  transform-origin: 0 0;
+}
+#bar {
+  position: fixed;
+  inset: auto 0 0;
+  box-sizing: border-box;
+  height: calc(48px + env(safe-area-inset-bottom));
+  padding: 0 max(16px, env(safe-area-inset-right)) env(safe-area-inset-bottom) max(16px, env(safe-area-inset-left));
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #e9e6f0;
+  font: 15px/1.5 'Hiragino Sans', 'Noto Sans JP', sans-serif;
+}
+#bar button { min-width: 44px; height: 44px; padding: 0 12px; border: 0; background: none; cursor: pointer; white-space: nowrap; }
+#bar button:hover { background: #2e2939; }
+#bar :focus-visible { outline: 3px solid #f8d34a; outline-offset: -3px; }
+#bar input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: #f8d34a; cursor: pointer; }
+#bar output { min-width: 4.5em; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+@media (max-height: 480px) {
+  #bar { height: calc(36px + env(safe-area-inset-bottom)); }
+  #bar button, #bar input { height: 36px; }
+}
+:fullscreen #bar { display: none; }
+
+/* --- 縦に並べて読む --- */
+.read #bar { inset: auto 12px calc(12px + env(safe-area-inset-bottom)) auto; height: 44px; padding: 0; background: #2e2939; }
+.read #bar > :not(#motion) { display: none; }
+.read .leaf { border-bottom: 8px solid #17141f; }
+/* 1 項目ずつ見せるスライドは、出そろったページだけを並べる */
+.read .leaf:has(.yet) { display: none; }
+
+.read .deck .page { width: 100%; height: auto; overflow: hidden; font-size: 17px; line-height: 1.75; }
+.read .deck .page > .main, .read .deck .page > header:not(:empty) + .main { position: static; inset: auto; padding: 28px 20px 32px; }
+.read .deck .page > header:not(:empty) { position: static; height: auto; padding: 24px 20px 0; font-size: 14px; line-height: 1.5; border: 0; }
+.read .deck .page > header:not(:empty) + .main { padding-top: 6px; }
+.read .deck .page > footer { display: none; }
+.read .deck h2 { margin-bottom: 18px; font-size: 25px; line-height: 1.4; }
+.read .deck h3 { font-size: 18px; }
+.read .deck .conclusion { margin-top: 24px; padding: 18px 0; font-size: 19px; }
+.read .deck .conclusion::before { inset: 0 -20px; }
+.read .deck .conclusion:last-child { margin-bottom: -32px; }
+.read .deck .caption, .read .deck .note, .read .deck figcaption, .read .deck small { font-size: 15px; }
+.read .deck .source { font-size: 12px; }
+.read .deck .page :is(.main, .text) > ul > li, .read .deck .page .cols li { padding-left: 24px; }
+.read .deck .page :is(.main, .text) > ul > li::before, .read .deck .page .cols li::before { width: 10px; height: 10px; top: .6em; }
+
+.read .deck pre { margin: 0 -20px; padding: 16px 20px; border-radius: 0; overflow-x: auto; }
+.read .deck pre code { font-size: 14px; line-height: 1.65; }
+.read .deck pre:not(.wrap) code { width: max-content; min-width: 100%; }
+.read .deck pre .swatches { position: static; display: inline-flex; width: 72px; height: 1em; margin-left: 12px; vertical-align: -.1em; }
+
+.read .deck table { font-size: 15px; }
+.read .deck th, .read .deck td { padding: 9px 10px; }
+.read .deck th { font-size: 14px; }
+.read .deck table.even { font-size: 13px; line-height: 1.5; }
+.read .deck table.even :is(th, td) { padding: 8px 6px; font-size: 13px; }
+.read .deck table.even th:first-child { width: 52px; }
+.read .deck th img { height: 64px; }
+.read .deck td .swatches i { flex: 1 1 0; width: 0; height: 20px; }
+.read .deck table:not(.even) td:has(.swatches) { width: 66%; }
+.read .deck table:has(th:nth-child(4)) { table-layout: fixed; font-size: 13px; }
+.read .deck table:has(th:nth-child(4)) :is(th, td) { padding: 8px 6px; font-size: 13px; }
+.read .deck table:has(th:nth-child(4)) th:first-child { width: 44px; }
+
+/* 図は、画面の幅いっぱいに縦に並べる */
+.read .deck .fit { flex: none !important; flex-wrap: wrap; gap: 14px; }
+.read .deck .fit figure { width: 100% !important; }
+.read .deck .fit.same { gap: 8px; }
+.read .deck .fit.same figure { flex: 1 1 28%; width: auto !important; min-width: 0; }
+.read .deck .fit.same figure:only-child { flex-basis: 100%; }
+.read .deck .fit.same:has(figure:nth-child(4):last-child) figure { flex-basis: 40%; }
+.read .deck .frame, .read .deck .frame > :is(img, video) { width: 100% !important; height: auto !important; }
+.read .deck .groups, .read .deck .groups.beside { flex-direction: column; gap: 24px; }
+.read .deck .group h3 { font-size: 16px; }
+.read .deck .beside { flex-direction: column; gap: 18px; }
+.read .deck .beside .fit { order: -1; justify-content: center; }
+.read .deck .beside .fit figure { width: auto !important; max-width: 100%; }
+.read .deck .beside .frame > :is(img, video) { width: auto !important; max-width: 100%; height: auto !important; max-height: 300px; }
+.read .deck .mark-text { padding: 2px 6px; font-size: 14px; }
+
+.read .deck .tiles { grid-template-columns: repeat(min(var(--columns), 2), minmax(0, 1fr)); grid-auto-rows: auto; }
+.read .deck .tiles > * { height: auto; aspect-ratio: 16 / 10 !important; }
+.read .deck .tiles > :only-child { aspect-ratio: 16 / 9 !important; }
+.read .deck .tiles:not(.door) > :last-child:nth-child(odd):not(:only-child) { grid-column: 1 / -1; aspect-ratio: 16 / 9 !important; }
+.read .deck .t-gallery > .main { padding: 0; }
+.read .deck .t-gallery .caption { position: static; height: auto; padding: 10px 20px; font-size: 16px; line-height: 1.5; }
+.read .deck .t-gallery:is(:has(.works), :has(.about), :has(.band)) .tiles { height: auto; }
+.read .deck .band { padding: 18px 20px; }
+.read .deck .band h2 { font-size: 28px; line-height: 1.4; }
+.read .deck .t-gallery .band .caption { padding: 0; font-size: 16px; }
+.read .deck .works { flex-wrap: wrap; padding: 8px 20px; column-gap: 1.2em; }
+.read .deck .works p { flex: none; padding: 0; font-size: 16px; line-height: 1.7; }
+.read .deck .about { padding: 20px; font-size: 16px; line-height: 1.75; }
+
+.read .deck .t-split > .main, .read .deck .t-split > .main:has(> .conclusion) { display: flex; flex-direction: column; gap: 18px; }
+.read .deck .t-split > .main > .conclusion { margin-right: 0; }
+.read .deck .t-split h2 { font-size: 25px; }
+.read .deck .t-split .text { width: auto; }
+.read .deck .t-split .text ul { font-size: 17px; }
+.read .deck .t-split .text .caption { margin-top: 12px; font-size: 15px; }
+.read .deck .screen { order: -1; margin: 0 -20px; }
+
+.read .deck .t-claim > .main { padding-top: 0 !important; }
+.read .deck .t-claim > header { display: none; }
+.read .deck .t-claim .bleed { order: -1; position: static; width: auto; height: 70vw; margin: 0 -20px 24px; }
+.read .deck .t-claim h2 { margin-bottom: 14px; font-size: 30px; }
+.read .deck .t-claim h2 + p { font-size: 17px; }
+.read .deck .t-claim .rules { margin-top: 22px; }
+.read .deck .t-claim .caption { font-size: 16px; }
+.read .deck .t-claim .swatches i { height: 36px; }
+.read .deck .t-claim .part h3 { font-size: 15px; line-height: 30px; }
+.read .deck .chips span { padding: 0 8px; font-size: 14px; line-height: 30px; }
+.read .deck .chips i { width: 14px; height: 14px; }
+
+.read .deck .cards, .read .deck .cols { display: block; }
+.read .deck .card { display: block; margin-bottom: 26px; }
+.read .deck .card h3 { margin-bottom: 12px; font-size: 20px; }
+.read .deck .card p { margin-top: 10px; font-size: 17px; }
+.read .deck .thing { min-height: 0; }
+.read .deck .thing .swatches i { height: 56px; }
+.read .deck .thing pre { margin: 0; }
+.read .deck .thing .tiles { max-height: none; }
+.read .deck .cols > div + div { margin-top: 24px; }
+
+.read .deck .bars { display: block; }
+.read .deck .bar + .bar { margin-top: 26px; }
+.read .deck .bar h3 { font-size: 17px; }
+.read .deck .much { margin-bottom: 8px; font-size: 44px; }
+.read .deck .much small { font-size: 18px; }
+.read .deck .bar svg { max-width: 100%; height: auto; }
+
+/* 流れの図は上から下へ。下の段の箱は、向き先の箱の右に置く */
+.read .deck .flow { grid-template-columns: minmax(0, 1fr) !important; gap: 8px; }
+.read .deck .flow:has(.side) { grid-template-columns: minmax(0, 1.3fr) auto minmax(0, 1fr) !important; }
+.read .deck .flow > * { grid-area: var(--at) / 1 !important; }
+.read .deck .flow > .arrow.side { grid-column: 2 !important; }
+.read .deck .flow > .node.side { grid-column: 3 !important; }
+.read .deck .node { height: auto; padding: 12px; font-size: 18px; }
+.read .deck .node small { margin-top: 4px; }
+.read .deck .arrow { font-size: 22px; transform: rotate(90deg); }
+.read .deck .arrow.side { transform: rotate(-90deg); }
+
+.read .deck .page ol > li { gap: 14px; }
+.read .deck .page .procedure > li { padding: 12px var(--side, 0); }
+.read .deck .page .procedure > li > b { font-size: 26px; }
+.read .deck .parts, .read .deck .blanks { display: block; }
+.read .deck .choices { margin-top: 24px; font-size: 20px; }
+.read .deck .main > ul.two { columns: 1; }
+.read .deck .clips audio { width: 100%; }
+.read .deck .main > .clips > li { flex-wrap: wrap; gap: 6px; }
+.read .deck .books { grid-template-columns: 1fr 1fr; }
+.read .deck .books .frame { height: 200px; }
+.read .deck .books img { width: auto !important; max-height: 200px; }
+
+.read .deck :is(.t-statement, .t-ask, .t-quiz) h1 { font-size: 30px; }
+.read .deck .t-cover .main { min-height: 70vh; display: flex; justify-content: flex-start; padding-top: 36px; }
+.read .deck .t-cover h1, .read .deck .t-cover:has(.bleed) h1 { font-size: 30px; line-height: 1.4; }
+.read .deck .t-cover .subtitle { font-size: 18px; }
+.read .deck .t-cover .by { margin-top: 14px; font-size: 16px; }
+.read .deck .t-cover .bleed { order: 9; position: static; z-index: auto; width: auto; height: auto; margin: 28px -20px 0; }
+.read .deck .t-cover .bleed > * { height: 108vw; object-position: right; aspect-ratio: auto !important; }
+.read .deck .t-cover:has(.bleed) .main { padding-bottom: 0; }
+
+.read .deck .t-part h1 { font-size: 28px; line-height: 1.4; }
+.read .deck .t-part:has(.door) > .main { padding: 0 0 24px; }
+.read .deck .tiles.door { height: 56vw; grid-template-columns: repeat(var(--columns), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
+.read .deck .tiles.door > * { height: 100%; aspect-ratio: auto !important; grid-column: auto; }
+.read .deck .t-part .door ~ * { margin-left: 20px; margin-right: 20px; }
+.read .deck .t-part .door ~ .number { margin-top: 18px; font-size: 28px; line-height: 1.3; }
+.read .deck .t-part .door ~ h1 { margin-top: 4px; font-size: 28px; line-height: 1.4; }
+/* 最後の 1 枚も画面の上端まで送れる高さにする（いま見ている枚数を上端で決めるため） */
+.read .deck .t-end .main { height: 90vh; height: 90dvh; box-sizing: border-box; }
+.read .deck .t-end h1 { font-size: 88px; }
