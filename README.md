@@ -54,3 +54,4 @@ npm run deck -- <書き出したフォルダ> <名前>   # public/slides/<名前
 ## 残しておくもの
 
 - `public/.well-known/nostr.json`: Nostr の本人確認に使う
+- Google Tag Manager（`src/layouts/Page.astro`）: 本番の ckazu.dev でだけ動く

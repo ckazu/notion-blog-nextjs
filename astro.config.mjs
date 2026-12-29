@@ -32,4 +32,4 @@ const publicFiles = {
   },
 };
 
-export default defineConfig({ site: 'https://ckazu.dev', devToolbar: { enabled: false }, integrations: [publicFiles] });
+export default defineConfig({ site: 'https://www.ckazu.dev', devToolbar: { enabled: false }, integrations: [publicFiles] });

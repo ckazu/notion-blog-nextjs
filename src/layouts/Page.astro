@@ -4,6 +4,9 @@ import { kinds, type Item } from '../items';
 
 interface Props { title?: string; path?: string; items?: Item[] }
 const { title, path, items = [] } = Astro.props;
+const pageTitle = title ? `${title} | ckazu.dev` : 'ckazu.dev';
+const description = title ? `ckazu の${title}` : 'ckazu のサイト';
+const gtm = 'GTM-TG4HG4D';
 const links = [{ path: '/', label: 'ckazu.dev' }, ...kinds];
 ---
 <!doctype html>
@@ -12,11 +15,31 @@ const links = [{ path: '/', label: 'ckazu.dev' }, ...kinds];
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="color-scheme" content="light dark" />
-    <title>{title ? `${title} | ckazu.dev` : 'ckazu.dev'}</title>
-    <meta name="description" content={title ? `ckazu の${title}` : 'ckazu のサイト'} />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#fff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#121212" media="(prefers-color-scheme: dark)" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={pageTitle} />
+    <meta property="og:description" content={description} />
+    {path && <meta property="og:url" content={new URL(path, Astro.site)} />}
     <link rel="icon" href="/favicon.ico" />
+    {import.meta.env.PROD && (
+      <script is:inline define:vars={{ gtm }}>
+        // Google Tag Manager。確認用の URL の表示は数えない
+        if (/(^|\.)ckazu\.dev$/.test(location.hostname)) {
+          window.dataLayer = window.dataLayer || [];
+          window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
+          const s = document.createElement('script');
+          s.async = true;
+          s.src = `https://www.googletagmanager.com/gtm.js?id=${gtm}`;
+          document.head.append(s);
+        }
+      </script>
+    )}
   </head>
   <body>
+    {import.meta.env.PROD && <noscript><iframe src={`https://www.googletagmanager.com/ns.html?id=${gtm}`} height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>}
     <header>
       <nav>
         {links.map((l) => (l.path === path ? <h1>{l.label}</h1> : <a href={l.path}>{l.label}</a>))}
@@ -39,6 +62,10 @@ const links = [{ path: '/', label: 'ckazu.dev' }, ...kinds];
         </li>
       ))}
     </ul>}
+    <footer>
+      <a href="https://twitter.com/ckazu">Twitter</a>
+      <p>©{new Date().getFullYear()} ckazu.dev</p>
+    </footer>
     <script>
       const button = document.querySelector('button');
       if (button) {

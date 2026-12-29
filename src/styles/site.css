@@ -12,11 +12,13 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { -webkit-text-size-adjust: 100%; }
 /* 左に今いる場所、右にその中身。どのページでも同じ位置に置く */
-body { display: grid; grid-template-columns: calc(var(--u) * 5) minmax(0, 1fr); column-gap: var(--u); max-width: calc(var(--u) * 50); padding: calc(var(--u) * 2); color: var(--ink); background: var(--bg); font: 17px/var(--u) 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', sans-serif; font-variant-numeric: tabular-nums; }
+body { display: grid; grid-template-columns: calc(var(--u) * 5) minmax(0, 1fr); column-gap: var(--u); grid-template-rows: 1fr auto; min-height: 100vh; max-width: calc(var(--u) * 50); padding: calc(var(--u) * 2); color: var(--ink); background: var(--bg); font: 17px/var(--u) 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', sans-serif; font-variant-numeric: tabular-nums; }
 h1, button { font: inherit; }
-time, button { color: var(--sub); }
+time, button, footer { color: var(--sub); }
 nav > * { display: block; width: fit-content; margin-bottom: calc(var(--u) / 2); }
 button { margin-top: calc(var(--u) / 2); }
+
+footer { grid-row: 2; grid-column: 1 / -1; display: flex; column-gap: var(--u); margin-top: calc(var(--u) * 2); }
 
 ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * 1.5) var(--u); list-style: none; }
 iframe, img, video { display: block; width: 100%; border: 0; outline: 1px solid var(--line); outline-offset: -1px; }
@@ -33,7 +35,8 @@ button { border: 0; background: none; cursor: pointer; text-align: left; text-de
 button:hover { color: var(--ink); }
 
 @media (max-width: 760px) {
-  body { display: block; padding: var(--u) calc(var(--u) * .75); }
+  body { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr auto; padding: var(--u) calc(var(--u) * .75); }
+  footer { grid-row: 3; }
   header { margin-bottom: var(--u); }
   nav { display: flex; flex-wrap: wrap; column-gap: var(--u); }
   button { margin-top: 0; }
