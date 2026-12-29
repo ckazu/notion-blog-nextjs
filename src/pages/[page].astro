@@ -1,0 +1,8 @@
+---
+import Page from '../layouts/Page.astro';
+import { items, kinds } from '../items';
+
+export const getStaticPaths = () => kinds.map((k) => ({ params: { page: k.path.slice(1, -1) }, props: k }));
+const { kind, path, label } = Astro.props;
+---
+<Page title={label} path={path} items={items.filter((i) => i.kind === kind)} />
