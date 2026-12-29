@@ -3,10 +3,21 @@ import { existsSync } from 'node:fs';
 import { readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { gtmBody, gtmHead } from './src/gtm.js';
 
-// 置いた資料は自前の HTML なので、書き出すときに解析を足す
-const addGtm = async (file) => {
+const site = 'https://www.ckazu.dev';
+
+// 置いた資料は自前の HTML なので、書き出すときに解析と、共有したときに出る画像（public/ogp/<名前>.jpg）を足す
+const finishDeck = async (dir, name) => {
+  const file = new URL(`slides/${name}/index.html`, dir);
+  const share = existsSync(new URL(`ogp/${name}.jpg`, dir)) ? [
+    '<meta property="og:type" content="article">',
+    `<meta property="og:url" content="${site}/slides/${name}/">`,
+    `<meta property="og:image" content="${site}/ogp/${name}.jpg">`,
+    '<meta property="og:image:width" content="1200">',
+    '<meta property="og:image:height" content="630">',
+    '<meta name="twitter:card" content="summary_large_image">',
+  ] : [];
   const html = await readFile(file, 'utf8');
-  await writeFile(file, html.replace('</head>', () => `${gtmHead}\n</head>`).replace(/<body[^>]*>/, (tag) => `${tag}\n${gtmBody}`));
+  await writeFile(file, html.replace('</head>', () => `${[...share, gtmHead].join('\n')}\n</head>`).replace(/<body[^>]*>/, (tag) => `${tag}\n${gtmBody}`));
 };
 
 const publicFiles = {
@@ -32,10 +43,11 @@ const publicFiles = {
         for (const f of await readdir(new URL(`${folder}/`, dir), { withFileTypes: true })) {
           if (folder === 'slides' && !f.isDirectory()) continue;
           if (html.includes(`"/${folder}/${f.name}${end}"`)) {
-            if (folder === 'slides') await addGtm(new URL(`slides/${f.name}/index.html`, dir));
+            if (folder === 'slides') await finishDeck(dir, f.name);
             continue;
           }
           await rm(new URL(`${folder}/${f.name}`, dir), { recursive: true });
+          if (folder === 'slides') await rm(new URL(`ogp/${f.name}.jpg`, dir), { force: true });
           logger.info(`公開しないため外した: ${folder}/${f.name}`);
         }
       }
@@ -43,4 +55,4 @@ const publicFiles = {
   },
 };
 
-export default defineConfig({ site: 'https://www.ckazu.dev', devToolbar: { enabled: false }, integrations: [publicFiles] });
+export default defineConfig({ site, devToolbar: { enabled: false }, integrations: [publicFiles] });

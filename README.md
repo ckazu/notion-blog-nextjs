@@ -41,6 +41,8 @@ Speaker Deck を使わないものは、`speakerdeck` の代わりに `image: na
 npm run deck -- <書き出したフォルダ> <名前>   # public/slides/<名前>/ に写す
 ```
 
+X などで共有したときに出す画像は、`public/ogp/<名前>.jpg`（1200×630）に置く。
+
 ## 公開する
 
 `master` にマージすると、Vercel が自動で ckazu.dev に反映する。プルリクエストごとに、確認用の URL ができる。
