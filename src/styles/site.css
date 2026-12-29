@@ -1,0 +1,41 @@
+/* 文字の大きさは 1 つ。間隔は、行の高さ --u の倍数だけ。
+   題の色は「開ける」の意味にだけ使い、見たあとは明るさと鮮やかさを変えずに角度だけ変える。 */
+:root {
+  --u: 28px;
+  --bg: oklch(100% 0 0); --ink: oklch(27% 0 0); --sub: oklch(53% 0 0); --line: oklch(90% 0 0);
+  --tone: 46% .17; --open: 260; --seen: 320;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: oklch(18% 0 0); --ink: oklch(91% 0 0); --sub: oklch(68% 0 0); --line: oklch(31% 0 0); --tone: 80% .1; }
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { -webkit-text-size-adjust: 100%; }
+/* 左に今いる場所、右にその中身。どのページでも同じ位置に置く */
+body { display: grid; grid-template-columns: calc(var(--u) * 5) minmax(0, 1fr); column-gap: var(--u); max-width: calc(var(--u) * 50); padding: calc(var(--u) * 2); color: var(--ink); background: var(--bg); font: 17px/var(--u) 'Hiragino Sans', 'Noto Sans JP', 'Yu Gothic UI', sans-serif; font-variant-numeric: tabular-nums; }
+h1, button { font: inherit; }
+time, button { color: var(--sub); }
+nav > * { display: block; width: fit-content; margin-bottom: calc(var(--u) / 2); }
+button { margin-top: calc(var(--u) / 2); }
+
+ul { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: calc(var(--u) * 1.5) var(--u); list-style: none; }
+iframe, img, video { display: block; width: 100%; border: 0; outline: 1px solid var(--line); outline-offset: -1px; }
+img, video { aspect-ratio: 16 / 9; object-fit: cover; }
+li > div { padding-top: calc(var(--u) / 2); word-break: auto-phrase; overflow-wrap: anywhere; }
+time { display: block; }
+
+a { text-decoration: none; }
+a:any-link { color: oklch(var(--tone) var(--open)); }
+li a:visited { color: oklch(var(--tone) var(--seen)); }
+a:hover { text-decoration: underline; text-underline-offset: .3em; }
+a:focus-visible, button:focus-visible { outline: 2px solid; outline-offset: 4px; }
+button { border: 0; background: none; cursor: pointer; text-align: left; text-decoration: underline 1px var(--line); text-underline-offset: .3em; }
+button:hover { color: var(--ink); }
+
+@media (max-width: 760px) {
+  body { display: block; padding: var(--u) calc(var(--u) * .75); }
+  header { margin-bottom: var(--u); }
+  nav { display: flex; flex-wrap: wrap; column-gap: var(--u); }
+  button { margin-top: 0; }
+  ul { grid-template-columns: minmax(0, 1fr); }
+}

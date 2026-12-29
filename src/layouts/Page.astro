@@ -1,0 +1,57 @@
+---
+import '../styles/site.css';
+import { kinds, type Item } from '../items';
+
+interface Props { title?: string; path?: string; items?: Item[] }
+const { title, path, items = [] } = Astro.props;
+const links = [{ path: '/', label: 'ckazu.dev' }, ...kinds];
+---
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{title ? `${title} | ckazu.dev` : 'ckazu.dev'}</title>
+    <meta name="description" content={title ? `ckazu の${title}` : 'ckazu のサイト'} />
+    <link rel="icon" href="/favicon.ico" />
+  </head>
+  <body>
+    <header>
+      <nav>
+        {links.map((l) => (l.path === path ? <h1>{l.label}</h1> : <a href={l.path}>{l.label}</a>))}
+      </nav>
+      {items.some((i) => i.video) && <button type="button" hidden>動きを止める</button>}
+    </header>
+    <slot />
+    {items.length > 0 && <ul>
+      {items.map((i) => (
+        <li>
+          {i.speakerdeck
+            ? <iframe src={`https://speakerdeck.com/player/${i.speakerdeck.id}`} title={i.title} style={`aspect-ratio: ${i.speakerdeck.width} / ${i.speakerdeck.height}`} loading="lazy" allowfullscreen />
+            : <a href={i.url} tabindex="-1" aria-hidden="true">{i.video
+              ? <video src={`/media/${i.video}`} poster={`/media/${i.image}`} muted loop autoplay playsinline />
+              : <img src={`/media/${i.image}`} alt="" loading="lazy" />}</a>}
+          <div>
+            <a href={i.url}>{i.title.split(/(?<=\.)/).map((part) => <Fragment>{part}<wbr /></Fragment>)}</a>
+            <time datetime={i.date.toISOString().slice(0, 10)}>{i.date.getUTCFullYear()}</time>
+          </div>
+        </li>
+      ))}
+    </ul>}
+    <script>
+      const button = document.querySelector('button');
+      if (button) {
+        const videos = document.querySelectorAll('video');
+        let stopped = localStorage.getItem('stopped') === '1';
+        const show = () => {
+          button.textContent = stopped ? '動かす' : '動きを止める';
+          for (const v of videos) stopped ? v.pause() : v.play().catch(() => {});
+        };
+        button.addEventListener('click', () => { stopped = !stopped; localStorage.setItem('stopped', stopped ? '1' : '0'); show(); });
+        button.hidden = false;
+        show();
+      }
+    </script>
+  </body>
+</html>
