@@ -14,6 +14,7 @@ npm run build    # dist/ に書き出す。draft の項目は入らない
 | `/slides/` | スライドの一覧。Speaker Deck にあるものは埋め込む |
 | `/slides/<名前>/` | Speaker Deck を使わない資料。`public/slides/<名前>/` に置いたファイル |
 | `/demos/` | デモ |
+| `/demos/<名前>/` | このサイトで動かすデモ。`public/demos/<名前>/` に置いたファイル |
 | `/works/` | ゲーム・アプリ |
 
 開けるもの（`url` があるもの）がない種類は、ページもリンクも作らない。
@@ -35,10 +36,11 @@ speakerdeck: { id: …, width: 710, height: 399 }   # https://speakerdeck.com/oe
 Speaker Deck を使わないものは、`speakerdeck` の代わりに `image: name.webp`（`public/media/`、16:9）を書く。
 `draft: true` を付けると、手元にだけ出る。公開用の書き出しには、資料のファイルも絵も入らない。
 
-## 資料のファイルを置く、更新する
+## 資料やデモのファイルを置く、更新する
 
 ```sh
-npm run deck -- <書き出したフォルダ> <名前>   # public/slides/<名前>/ に写す
+npm run deck -- <書き出したフォルダ> <名前>         # public/slides/<名前>/ に写す
+npm run deck -- <書き出したフォルダ> <名前> demos   # public/demos/<名前>/ に写す
 ```
 
 X などで共有したときに出す画像は、`public/ogp/<名前>.jpg`（1200×630）に置く。
