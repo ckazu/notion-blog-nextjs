@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<title>セルオートマトン</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Kiwi+Maru:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--veil:rgb(226 241 248/.68);--snow:#dceef6;--ink:#1d2a3a;--card:#fbfaf6;--line:#1d2a3a2e;--dye:#b5392b;--pad:clamp(18px,4vw,56px)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--snow);color:var(--ink);color-scheme:light;font:16px/1.95 "Kiwi Maru","Hiragino Maru Gothic ProN",serif;overflow-x:clip}
+.stage{position:relative;height:100vh;height:100svh;min-height:560px;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline-offset:-4px;opacity:0;transition:opacity .9s}canvas.on{opacity:1}
+/* 文字と図は、後ろの羊が透ける雪の色の層に載せる（ぼかさない）。文字の縁だけ明るくして読めるようにする */
+.stage{text-shadow:0 0 5px rgb(236 246 251/.95),0 0 2px rgb(236 246 251/.9)}
+header>div,.who,fieldset,.side{background:var(--veil);border-radius:18px}header>div,.who{padding:8px 18px 10px;margin:-8px -18px}
+header{position:absolute;top:clamp(16px,3.6vh,36px);left:var(--pad);right:var(--pad);display:flex;justify-content:space-between;align-items:flex-start;gap:16px;pointer-events:none}
+h1{margin:0;font-size:clamp(28px,4.4vw,50px);line-height:1.25;font-weight:500;letter-spacing:.02em;white-space:nowrap}
+h1 b{font-weight:inherit;color:color-mix(in srgb,var(--yarn,var(--dye)) 84%,var(--ink));transition:color .6s}.sub{margin:0;line-height:1.5}
+.who{margin:0;text-align:right;line-height:1.5}.who b{font-weight:500;font-size:clamp(20px,2.4vw,28px);font-variant-numeric:tabular-nums}.who span{display:flex;justify-content:flex-end;white-space:nowrap;font-size:14px}
+.wait{position:absolute;left:0;right:0;top:44%;text-align:center;transition:opacity .4s;pointer-events:none}
+.panel{position:absolute;left:var(--pad);right:var(--pad);bottom:clamp(12px,2.6vh,26px);display:flex;align-items:flex-end;justify-content:space-between;gap:20px}
+fieldset{border:0;margin:0 0 0 -18px;padding:12px 18px 14px}.side{margin-right:-18px;padding:12px 18px 14px}legend{float:left;width:100%;font-size:14px;line-height:1.5;padding:0;margin-bottom:6px}legend i{font-style:normal;display:block}.book{clear:both}
+.book{display:flex;gap:10px}.read{flex:none;display:grid;grid-template-rows:var(--a) var(--b);font-size:14px;line-height:1.35;text-align:right;white-space:nowrap}.read span{display:flex;align-items:center;justify-content:flex-end}.read i{font-style:normal;white-space:pre}
+/* 8 つで 1 組の表。上の帯は決まっている 3 目、下の石だけが押せる */
+.book{--a:clamp(28px,2.7vw,36px);--b:clamp(48px,4.4vw,60px)}
+.rules{display:grid;grid-template-columns:repeat(8,clamp(44px,5vw,64px));background:linear-gradient(rgb(190 209 220/.62) var(--a),rgb(251 250 246/.5) var(--a));border:1px solid var(--line);border-radius:14px}
+.rules button{position:relative;display:grid;grid-template-rows:var(--a) var(--b);justify-items:center;align-items:center;height:auto;padding:0;border:0;border-radius:12px;background:none}.rules button+button::before{content:"";position:absolute;left:0;top:7px;bottom:9px;width:1px;background:var(--line)}
+.rules button::after{content:"";position:absolute;top:calc(var(--a) - 1px);left:50%;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:rgb(190 209 220/.62)}
+.up{display:block;width:84%}.coin{display:block;height:calc(var(--b) - 18px);aspect-ratio:1;margin-top:5px;perspective:220px;transition:transform .2s}.coin span{display:block;position:relative;height:100%;transform-style:preserve-3d;transition:transform .55s cubic-bezier(.3,1.5,.5,1)}
+.coin i{position:absolute;inset:0;border-radius:50%;border:1.5px solid var(--ink);backface-visibility:hidden;-webkit-backface-visibility:hidden;background:color-mix(in srgb,var(--yarn,var(--dye)) 20%,#fff);box-shadow:0 3px 0 rgb(29 42 58/.32)}.coin i+i{transform:rotateX(180deg);background:#fff}
+.rules button[aria-pressed=false] .coin span{transform:rotateX(180deg)}.rules button:hover .coin{transform:translateY(-3px)}.rules button:active .coin{transform:translateY(2px)}
+.rules button.lit .coin i{box-shadow:0 0 0 4px #ffb52e}
+.rules svg{display:block;width:100%;height:100%}
+button{font:inherit;font-weight:500;line-height:1.3;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:24px;height:48px;padding:0 20px;cursor:pointer;white-space:nowrap}
+button:focus-visible,input:focus-visible,canvas:focus-visible,a:focus-visible{outline:3px solid var(--dye);outline-offset:2px}
+.chart,.wide{display:none}
+@media(min-width:1100px) and (min-height:700px){
+.stage{--w:clamp(190px,(100svh - 330px)*.52,340px)}.stage .hint{right:calc(var(--pad) + var(--w) + 30px)}#flow{background:rgb(190 209 220/.4)}header{z-index:1}.stage .who{background:none;padding:0;margin:0}
+.chart{display:block;position:absolute;right:calc(var(--pad) - 18px);top:calc(clamp(16px,3.6vh,36px) - 10px);width:calc(var(--w) + 36px);padding:80px 18px 16px;background:var(--veil);border-radius:18px}
+.cap{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;line-height:26px;white-space:nowrap;font-variant-numeric:tabular-nums}.cap b{font-weight:500}*+.cap{margin-top:8px}.cap button{height:auto;padding:0;margin-left:10px;border:0;border-radius:4px;background:none;text-decoration:underline;text-underline-offset:4px;font-weight:400}
+.pic{position:relative;overflow:hidden;width:fit-content}.pic canvas{position:static;display:block;width:auto;height:auto;opacity:1;cursor:default;touch-action:auto}#all{cursor:pointer}.wide{display:block}.pic.all{overflow:visible}
+.pic i{position:absolute;left:0;top:0;pointer-events:none}#ring,#aim{border-radius:5px;outline:3px solid var(--ink);outline-offset:0;box-shadow:0 0 0 5px #ffb52e;transition:transform .5s cubic-bezier(.3,1.2,.5,1)}#aim{outline-width:2px;box-shadow:none;transition:none}
+.tag{right:0;font-style:normal;font-size:14px;line-height:1.4}.tag span{background:rgb(251 250 246/.8);padding:1px 8px 2px;border-radius:0 0 8px 0;display:inline-block}#end{border-top:2px dashed var(--ink)}
+#peek{position:absolute;right:calc(100% + 26px);top:0;padding:8px 8px 4px;background:var(--card);border-radius:12px;box-shadow:0 2px 14px rgb(29 42 58/.28);font-size:14px;line-height:24px;text-align:center;opacity:0;pointer-events:none}.pic #big{width:144px;height:144px;image-rendering:pixelated;border-radius:4px}#peek span{display:block}
+}
+@media(min-width:1100px) and (max-height:830px){.cap .w{display:none}}
+.zoom{display:grid;grid-template-columns:auto minmax(120px,220px) auto;align-items:center;gap:0 10px;height:48px}
+.zoom svg{display:block}.zoom input{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:none;cursor:pointer}
+.zoom input::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:var(--ink)}.zoom input::-moz-range-track{height:6px;border-radius:3px;background:var(--ink)}
+.zoom input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;margin-top:-10px;border-radius:50%;background:var(--card);border:3px solid var(--ink)}.zoom input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:var(--card);border:3px solid var(--ink)}
+.side a{color:inherit;font-size:14px;line-height:1.5;text-underline-offset:4px;white-space:nowrap}.top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#auto{position:relative;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 12px 0 10px;font-size:14px;font-weight:400;background:linear-gradient(90deg,#ffd083 calc(var(--p,0)*100%),rgb(251 250 246/.75) 0)}#auto::after{content:"";position:absolute;inset:-9px 0}#auto svg{display:block}#auto[aria-pressed=false] .off,#auto[aria-pressed=true] .on{display:none}.top label{font-size:14px;line-height:1.5}
+.hint{position:absolute;left:var(--pad);right:var(--pad);bottom:208px;margin:0;text-align:center;font-size:14px;line-height:1.6;pointer-events:none;transition:opacity .5s;text-wrap:balance}.hint.off{opacity:0}.hint i{font-style:normal;display:inline-block;margin:2px 3px;padding:3px 12px;border-radius:16px;background:var(--veil)}.touch{display:none}
+@media(pointer:coarse){.mouse{display:none}.touch{display:inline}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.note{background:var(--card);padding:clamp(56px,10vh,112px) var(--pad)}
+.note>div{max-width:1080px;margin:auto;display:grid;grid-template-columns:minmax(0,.86fr) minmax(0,1fr);gap:clamp(32px,6vw,92px);align-items:center}
+.note img{width:100%;height:auto;display:block;border-radius:6px}
+.note h2{font-size:clamp(25px,3.2vw,36px);line-height:1.5;margin:0 0 .8em;font-weight:500}.note p{margin:0 0 1.2em;max-width:33em}
+@media(max-width:900px){.panel{flex-direction:column;align-items:stretch;gap:0;margin:0 -10px;padding:10px;background:var(--veil);border-radius:18px}fieldset,.side{background:none;margin:0;padding:0}.side{margin-top:10px}header>div,.who{padding:6px 10px;margin:-6px -10px}.rules{flex:1;grid-template-columns:repeat(8,minmax(0,1fr))}.zoom{grid-template-columns:auto minmax(0,1fr) auto}.hint{bottom:254px}.book{gap:6px}.read{font-size:12px;text-align:left}.read span{justify-content:flex-start}.read i{display:none}}
+@media(max-width:820px){.note>div{grid-template-columns:minmax(0,1fr)}}
+@media(prefers-reduced-motion:reduce){canvas{transition:none}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.min.js"}}</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="hi" viewBox="0 0 34 28"><path d="M10 19v7M20 19v7" stroke="#1d2a3a" stroke-width="4" stroke-linecap="round"/><rect x="2" y="5" width="24" height="17" rx="8.5" fill="#f4ead5" stroke="#1d2a3a" stroke-width="2"/><ellipse cx="27" cy="9" rx="5.4" ry="6.6" fill="#1d2a3a" transform="rotate(-24 27 9)"/></symbol></svg>
+<section class="stage" id="stage">
+  <canvas id="c" tabindex="0" role="img" aria-label="雪原に立つ編みぐるみの羊 1 匹と、それを囲む 255 匹の群れ。矢印キーで回り込み、プラスとマイナスのキーで近づく・離れる。羊を押すと、その羊が目の前に来る"></canvas>
+  <header><div><h1>セルオート<b>マトン</b></h1><p class="sub">ひつじが256匹</p></div><p class="who" aria-live="polite"><b id="no"></b><span>256 匹とも違う模様</span></p></header>
+  <aside class="chart" id="chart" aria-label="模様の一覧と移り変わり">
+    <div class="cap"><b>256 匹の模様</b><span id="allno"></span></div>
+    <div class="pic all"><canvas id="all" tabindex="0" role="img" aria-label="0 番から 255 番までの模様の始まりを、16 匹ずつ並べた一覧。矢印キーで選び、Enter キーでその羊を呼ぶ"></canvas><i id="ring"></i><i id="aim"></i><div id="peek" aria-hidden="true"><canvas id="big"></canvas><span id="bigno"></span></div></div>
+    <div class="cap"><b><span class="w"><span id="flowno"></span> 番の</span>移り変わり</b><span><span id="rowno"></span><button type="button" id="run">止める</button></span></div>
+    <div class="pic"><canvas id="flow" role="img" aria-label="選んだ羊の決まりで、段が 1 つずつ増えていく図。羊の体の 88 段を過ぎても続く"></canvas><i class="tag" id="neck"><span>首</span></i><i class="tag" id="end" style="display:none"><span>おしり（羊はここまで）</span></i></div>
+  </aside>
+  <p class="hint" id="hint"><span class="mouse"><i>ドラッグで回り込む</i> <i>ホイールで近づく・離れる</i> <i>右ドラッグで横へずらす</i> <i>羊を押すと目の前に来る</i></span><span class="touch"><i>なぞると回り込む</i> <i>2 本の指で近づく・離れる</i> <i>羊を押すと目の前に来る</i></span></p>
+  <p class="wait" id="wait"><span id="msg">編み始めています</span></p>
+  <div class="panel">
+    <fieldset><legend><i>8 つ全部で、手前の羊 1 匹の決まりです</i><i id="tip">下の丸を押すと裏返って、模様が変わります</i></legend><div class="book"><div class="read" aria-hidden="true"><span>前の段<i>の 3 目</i>が</span><span>次の<i> 1 </i>目は</span></div><div class="rules" id="rules"></div></div></fieldset>
+    <div class="side"><div class="top"><label for="zoom">近づく・離れる</label><button type="button" id="auto" aria-pressed="false" aria-label="自動で見る。羊が着いて 5 秒たつと、次の番号の羊が来る"><svg width="11" height="12" viewBox="0 0 11 12" aria-hidden="true"><path class="on" d="M1 1v10l9-5z" fill="#1d2a3a" stroke="#1d2a3a" stroke-linejoin="round"/><path class="off" d="M2.5 1v10M8.5 1v10" stroke="#1d2a3a" stroke-width="3"/></svg><span class="on">自動で見る</span><span class="off">自動を止める</span></button><a href="#note">説明を読む</a></div>
+      <div class="zoom"><svg width="34" height="28" viewBox="0 0 34 28" aria-hidden="true"><use href="#hi" width="34" height="28"/></svg><input id="zoom" type="range" min="0" max="1000" value="300"><svg width="44" height="32" viewBox="0 0 44 32" aria-hidden="true"><use href="#hi" x="2" y="0" width="15" height="12"/><use href="#hi" x="18" y="0" width="15" height="12"/><use href="#hi" x="10" y="10" width="15" height="12"/><use href="#hi" x="26" y="10" width="15" height="12"/><use href="#hi" x="2" y="20" width="15" height="12"/><use href="#hi" x="18" y="20" width="15" height="12"/></svg></div></div>
+  </div>
+</section>
+<section class="note" id="note"><div>
+  <img src="hero.jpg" width="1400" height="2072" alt="雪原に、模様の違う編みぐるみの羊が 256 匹並ぶ。いちばん手前に紅白の三角模様の羊が立っている" loading="lazy">
+  <div>
+    <h2>模様を描いた人はいません</h2>
+    <p>羊は、首から後ろへ 1 段ずつ編まれています。次の目の色は、前の段の 3 目だけを見て決まります。3 目の色の並びは 8 通り。それぞれに、色糸で編むか生成りで編むかを決めておきます。</p>
+    <p>隣だけを見て次を決めるこの仕組みを、セルオートマトンと呼びます。名前にマトン（羊）が入っているのは、偶然です。</p>
+    <p>8 か所を 2 つから選ぶので、決まりの組み合わせは 256 通り。だから、羊も 256 匹です。三角が並ぶ羊も、でたらめに見える羊も、同じ手順で編まれています。</p>
+    <p>2027 年の未年に編んだしるしに、首の後ろの 1 段目には、2027 を 2 進数にした 11 目（11111101011）を編み込みました。この 11 目には 3 目の並びが 8 通りすべて入っているので、256 匹の模様はどれも違います。</p>
+    <p>鏡に映した決まりと、2 色を入れ替えた決まりの羊は、同じ色の糸で編んでいます。上の画面で 8 つの決まりのどれかを裏返したときは、糸の色はそのままで、模様だけを編み直します。</p>
+    <p class="wide">右の図は、選んだ羊の決まりで、段が 1 つずつ増えていくようすです。羊は 88 段で編み終わりますが、決まりはその先も続けられます。すぐに止まるもの、同じ形で回り続けるもの、でたらめに見えるまま変わり続けるものがあります。</p>
+  </div>
+</div></section>
+<script type="module" src="web/main.js"></script>
+</body>
+</html>
